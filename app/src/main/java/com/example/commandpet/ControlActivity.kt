@@ -32,6 +32,7 @@ class ControlActivity : AppCompatActivity() {
     private lateinit var tvDistancia: TextView
     private lateinit var tvDispensadoHoy: TextView
     private lateinit var btnConectar: Button
+    private lateinit var btnMedir: Button
     private lateinit var btnDispensar: Button
     private lateinit var btnVolver: Button
 
@@ -65,6 +66,7 @@ class ControlActivity : AppCompatActivity() {
         tvDistancia = findViewById(R.id.tvDistancia)
         tvDispensadoHoy = findViewById(R.id.tvDispensadoHoy)
         btnConectar = findViewById(R.id.btnConectar)
+        btnMedir = findViewById(R.id.btnMedir)
         btnDispensar = findViewById(R.id.btnDispensar)
         btnVolver = findViewById(R.id.btnVolver)
 
@@ -83,8 +85,12 @@ class ControlActivity : AppCompatActivity() {
             }
         }
 
+        btnMedir.setOnClickListener {
+            enviarComando("MEDIR")
+        }
+
         btnDispensar.setOnClickListener {
-            enviarComandoDispensar()
+            enviarComando("D")
         }
 
         btnVolver.setOnClickListener {
@@ -174,6 +180,7 @@ class ControlActivity : AppCompatActivity() {
                     tvEstadoConexion.text = "Conectado a ${dispositivo.name}"
                     tvEstadoConexion.setTextColor(Color.parseColor("#2E7D32"))
                     btnConectar.text = "Desconectar"
+                    btnMedir.isEnabled = true
                     btnDispensar.isEnabled = true
                     Toast.makeText(this, "Conexión exitosa", Toast.LENGTH_SHORT).show()
                 }
@@ -239,6 +246,7 @@ class ControlActivity : AppCompatActivity() {
     private fun intentarReconexion(dispositivo: BluetoothDevice): Boolean {
         reconectando = true
         runOnUiThread {
+            btnMedir.isEnabled = false
             btnDispensar.isEnabled = false
             btnConectar.text = "Desconectar"
             tvEstadoPlato.text = "---"
@@ -292,6 +300,7 @@ class ControlActivity : AppCompatActivity() {
                     tvEstadoConexion.text = "Conectado a ${dispositivo.name}"
                     tvEstadoConexion.setTextColor(Color.parseColor("#2E7D32"))
                     btnConectar.text = "Desconectar"
+                    btnMedir.isEnabled = true
                     btnDispensar.isEnabled = true
                     Toast.makeText(this, "Reconexión exitosa", Toast.LENGTH_SHORT).show()
                 }
@@ -408,7 +417,7 @@ class ControlActivity : AppCompatActivity() {
         }
     }
 
-    private fun enviarComandoDispensar() {
+    private fun enviarComando(comando: String) {
         if (!conectado || outputStream == null) {
             Toast.makeText(this, "No hay conexión con el comedero", Toast.LENGTH_SHORT).show()
             return
@@ -416,7 +425,7 @@ class ControlActivity : AppCompatActivity() {
 
         Thread {
             try {
-                val trama = cifrarMensaje("D") + "\n"
+                val trama = cifrarMensaje(comando) + "\n"
                 outputStream?.write(trama.toByteArray(Charsets.US_ASCII))
                 outputStream?.flush()
             } catch (e: Exception) {
@@ -451,6 +460,7 @@ class ControlActivity : AppCompatActivity() {
         tvEstadoConexion.text = "Desconectado"
         tvEstadoConexion.setTextColor(Color.parseColor("#D32F2F"))
         btnConectar.text = "Conectar Bluetooth"
+        btnMedir.isEnabled = false
         btnDispensar.isEnabled = false
         tvEstadoPlato.text = "---"
         tvEstadoPlato.setTextColor(Color.BLACK)
